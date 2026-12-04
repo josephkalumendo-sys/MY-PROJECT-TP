@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>Paiements en RDC : la poussée du Mobile Money redessine les canaux</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101b2d;
+      --panel: #18263b;
+      --panel-active: #203552;
+      --text: #f5f7fb;
+      --muted: #b6c2d2;
+      --accent: #65e0bd;
+      --accent-2: #ffc96b;
+      --line: rgba(255, 255, 255, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(52, 112, 145, .24), transparent 40rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 56px) 0 36px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 8px 0 12px;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: -.04em;
+    }
+
+    .intro, .caption { color: var(--muted); }
+    .intro { max-width: 650px; margin: 0 0 24px; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: auto minmax(120px, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(24, 38, 59, .82);
+    }
+
+    .control-button {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #10251f;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .control-button:focus-visible, .chapter:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    .timeline-wrap { min-width: 0; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .time-readout {
+      min-width: 44px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+      text-align: right;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .story {
+      min-height: 138px;
+      display: grid;
+      align-content: center;
+      margin: 12px 0 18px;
+      padding: clamp(18px, 3vw, 28px);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 16px 16px 0;
+      background: rgba(24, 38, 59, .66);
+    }
+
+    .story p { margin: 0; }
+    .story .kicker { color: var(--accent-2); font-size: .82rem; font-weight: 750; }
+    .story .line { margin-top: 5px; font-size: clamp(1.15rem, 2.8vw, 1.65rem); font-weight: 700; }
+
+    .chapters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .chapter {
+      min-height: 40px;
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chapter[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(101, 224, 189, .12);
+      color: var(--text);
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .chart-card {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      transition: background-color .25s ease, border-color .25s ease, transform .25s ease;
+    }
+
+    .chart-card.is-active {
+      border-color: var(--accent);
+      background: var(--panel-active);
+      transform: translateY(-3px);
+    }
+
+    .chart-card h2 { margin: 0; font-size: 1.13rem; }
+    .caption { min-height: 48px; margin: 6px 0 12px; font-size: .9rem; }
+
+    .key-figure {
+      margin: 14px 0 20px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(101, 224, 189, .1);
+    }
+
+    .key-figure strong {
+      display: block;
+      color: var(--accent);
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      line-height: 1;
+    }
+
+    .key-figure span { color: var(--muted); }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .data-table th { color: var(--muted); font-size: .82rem; }
+    .data-table td:last-child { color: var(--accent); font-weight: 800; text-align: right; }
+    .data-note { color: var(--muted); font-size: .85rem; }
+
+    .chart-frame {
+      display: block;
+      width: 100%;
+      height: clamp(330px, 39vw, 440px);
+      border: 0;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .chart-frame-tall { height: 560px; }
+
+    .source {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 24px, 560px); padding-top: 28px; }
+      .controls { grid-template-columns: 1fr auto; }
+      .timeline-wrap { grid-column: 1 / -1; grid-row: 2; }
+      .control-button { width: 100%; }
+      .charts { grid-template-columns: 1fr; }
+      .chart-card { padding: 14px; }
+      .caption { min-height: auto; }
+      .chart-frame { height: min(105vw, 410px); }
+      .chart-frame-tall { height: 640px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">RDC · 2019—2024</p>
+    <h1>Paiements en RDC : la poussée du Mobile Money redessine les canaux</h1>
+    <p class="intro">Explorez les tendances, comparez les variations et retrouvez les chiffres essentiels en trois étapes.</p>
+
+    <section class="controls" aria-label="Contrôles de l'animation">
+      <button class="control-button" id="play" type="button">▶ Lire les 15 s</button>
+      <div class="timeline-wrap">
+        <label class="sr-only" for="timeline">Avancer dans l'histoire</label>
+        <input id="timeline" type="range" min="0" max="15" step="0.1" value="0" aria-valuetext="0 seconde sur 15">
+        <div class="time-labels"><span>Début</span><span>15 s</span></div>
+      </div>
+      <output class="time-readout" id="readout" aria-live="off">0:00</output>
+    </section>
+
+    <section class="story" aria-live="polite" aria-atomic="true">
+      <p class="kicker" id="stage-title">0–5 s · Visuel 1</p>
+      <p class="line" id="stage-copy">Explorez l'évolution des usages et le cap des 64 % en 2024.</p>
+    </section>
+
+    <nav class="chapters" aria-label="Aller directement à une étape">
+      <button class="chapter" type="button" data-time="0" aria-pressed="true">1 · Les usages</button>
+      <button class="chapter" type="button" data-time="5">2 · Les variations</button>
+      <button class="chapter" type="button" data-time="10">3 · Chiffres clés</button>
+    </nav>
+
+    <section class="charts" aria-label="Graphiques interactifs">
+      <article class="chart-card" id="usage-card">
+        <h2>Les usages par canal</h2>
+        <p class="caption">0–5 s · Explorez le graphique, notamment la part du Mobile Money en 2024 : 64 %.</p>
+        <iframe class="chart-frame chart-frame-tall" title="Évolution des canaux de paiement en RDC de 2019 à 2024" loading="lazy" data-src="https://datawrapper.dwcdn.net/MgeVc/1/"></iframe>
+      </article>
+      <article class="chart-card" id="change-card">
+        <h2>La variation en six ans</h2>
+        <p class="caption">5–10 s · Comparez les variations : Mobile Money +40, guichets −27, transferts −17 et cartes +4 points.</p>
+        <iframe class="chart-frame chart-frame-tall" title="Variation des parts de marché des quatre canaux entre 2019 et 2024" loading="lazy" data-src="https://datawrapper.dwcdn.net/JuuWF/1/"></iframe>
+      </article>
+      <article class="chart-card" id="summary-card" hidden>
+        <h2>Les chiffres clés</h2>
+        <p class="caption">10–15 s · Un résumé des données entre 2019 et 2024.</p>
+        <div class="key-figure">
+          <strong>64 %</strong>
+          <span>de part d’usage pour le Mobile Money en 2024</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th scope="col">Canal</th><th scope="col">Variation en 6 ans</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mobile Money</th><td>+40 points</td></tr>
+            <tr><th scope="row">Guichet bancaire</th><td>−27 points</td></tr>
+            <tr><th scope="row">Transfert d’argent</th><td>−17 points</td></tr>
+            <tr><th scope="row">Carte bancaire</th><td>+4 points</td></tr>
+          </tbody>
+        </table>
+        <p class="data-note">Guichets et transferts réunis : −44 points. Les graphiques Datawrapper restent disponibles dans les deux premières étapes.</p>
+      </article>
+    </section>
+
+    <p class="source">Sources : graphiques Datawrapper, données 2019–2024. Utilisez les contrôles du graphique pour explorer les données.</p>
+  </main>
+
+  <script>
+    (function () {
+      var duration = 15;
+      var timeline = document.getElementById("timeline");
+      var playButton = document.getElementById("play");
+      var readout = document.getElementById("readout");
+      var title = document.getElementById("stage-title");
+      var copy = document.getElementById("stage-copy");
+      var usageCard = document.getElementById("usage-card");
+      var changeCard = document.getElementById("change-card");
+      var summaryCard = document.getElementById("summary-card");
+      var chapters = Array.prototype.slice.call(document.querySelectorAll(".chapter"));
+      var timer = null;
+      var startedAt = 0;
+      var startTime = 0;
+
+      var stages = [
+        { at: 0, title: "0–5 s · Visuel 1", copy: "Explorez la trajectoire du Mobile Money et le cap des 64 % atteint en 2024.", focus: "usage" },
+        { at: 5, title: "5–10 s · Visuel 2", copy: "Comparez le gain du Mobile Money aux variations des autres canaux.", focus: "change" },
+        { at: 10, title: "10–15 s · Synthèse", copy: "Retrouvez les chiffres clés dans un tableau lisible.", focus: "summary" }
+      ];
+      var previousFocus = null;
+
+      function currentStage(time) {
+        var selected = stages[0];
+        stages.forEach(function (stage) {
+          if (time >= stage.at) selected = stage;
+        });
+        return selected;
+      }
+
+      function render(time) {
+        var safeTime = Math.max(0, Math.min(duration, time));
+        var stage = currentStage(safeTime);
+        timeline.value = safeTime.toFixed(1);
+        timeline.setAttribute("aria-valuetext", safeTime.toFixed(1) + " secondes sur 15");
+        readout.value = "0:" + String(Math.floor(safeTime)).padStart(2, "0");
+        title.textContent = stage.title;
+        copy.textContent = stage.copy;
+        usageCard.hidden = stage.focus !== "usage";
+        changeCard.hidden = stage.focus !== "change";
+        summaryCard.hidden = stage.focus !== "summary";
+        if (stage.focus === "usage" || stage.focus === "change") {
+          var activeCard = stage.focus === "usage" ? usageCard : changeCard;
+          var activeFrame = activeCard.querySelector("iframe");
+          if (!activeFrame.hasAttribute("src")) activeFrame.src = activeFrame.dataset.src;
+        }
+        usageCard.classList.toggle("is-active", stage.focus === "usage");
+        changeCard.classList.toggle("is-active", stage.focus === "change");
+        summaryCard.classList.toggle("is-active", stage.focus === "summary");
+        if (previousFocus !== null && previousFocus !== stage.focus) {
+          var targetCard = stage.focus === "usage" ? usageCard : stage.focus === "change" ? changeCard : summaryCard;
+          var scrollMode = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+          targetCard.scrollIntoView({ behavior: scrollMode, block: "nearest" });
+        }
+        previousFocus = stage.focus;
+
+        var activeChapter = 0;
+        chapters.forEach(function (button, index) {
+          if (Number(button.dataset.time) <= safeTime) activeChapter = index;
+          button.setAttribute("aria-pressed", "false");
+        });
+        chapters[activeChapter].setAttribute("aria-pressed", "true");
+      }
+
+      function stop() {
+        if (timer !== null) {
+          window.cancelAnimationFrame(timer);
+          timer = null;
+        }
+        playButton.textContent = "▶ Reprendre";
+        playButton.setAttribute("aria-label", "Reprendre l'animation");
+      }
+
+      function tick(now) {
+        var elapsed = startTime + (now - startedAt) / 1000;
+        if (elapsed >= duration) {
+          render(0);
+          startTime = 0;
+          startedAt = now;
+          timer = window.requestAnimationFrame(tick);
+          return;
+        }
+        render(elapsed);
+        timer = window.requestAnimationFrame(tick);
+      }
+
+      function play() {
+        if (timer !== null) {
+          stop();
+          return;
+        }
+        if (Number(timeline.value) >= duration) render(0);
+        startTime = Number(timeline.value);
+        startedAt = window.performance.now();
+        playButton.textContent = "Ⅱ Pause";
+        playButton.setAttribute("aria-label", "Mettre l'animation en pause");
+        timer = window.requestAnimationFrame(tick);
+      }
+
+      playButton.addEventListener("click", play);
+      timeline.addEventListener("input", function () {
+        stop();
+        render(Number(timeline.value));
+      });
+      chapters.forEach(function (button) {
+        button.addEventListener("click", function () {
+          stop();
+          render(Number(button.dataset.time));
+        });
+      });
+      render(0);
+    }());
+  </script>
+</body>
+</html>
